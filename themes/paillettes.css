@@ -1,0 +1,140 @@
+/* Piste 3 — « Soirée paillettes » : rose fuchsia et violet, typo ronde, effets brillants, ambiance fête */
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(fonts/4667f67516.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(fonts/11adc6349b.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(fonts/4667f67516.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(fonts/11adc6349b.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(fonts/4667f67516.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(fonts/11adc6349b.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/012b611074.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/798ec6b6b8.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/012b611074.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/798ec6b6b8.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/012b611074.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/798ec6b6b8.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root { --nuit:#2b0b3f; --nuit2:#3d1157; --nuit3:#5a1f7a; --or:#ff4fb3; --or2:#ffd1ee; --texte:#fff6fb; --doux:#e3b8da; --vert:#6ff5c2; --r:22px; }
+body { font-family: "Nunito", system-ui, sans-serif; font-weight: 700;
+  background:
+    radial-gradient(2px 2px at 20% 30%, #fff 50%, transparent 51%) 0 0/120px 120px,
+    radial-gradient(1.5px 1.5px at 70% 60%, #ffd1ee 50%, transparent 51%) 0 0/90px 90px,
+    linear-gradient(160deg, #ff3fa4 -10%, #7b2ff7 45%, #2b0b3f 85%) fixed; }
+h2, h3, .brand, .board .pts, .finale h2 { font-family: "Fredoka", sans-serif; }
+h2 { font-size: 1.6rem; color: #fff; text-shadow: 0 2px 0 #c2187f; }
+.top { background: rgba(43,11,63,.55); border-bottom: 0; }
+.brand { font-weight: 700; font-size: 1.2rem; } .brand b { color: #fff; text-shadow: 0 0 12px #ff4fb3, 0 0 2px #fff; }
+.banner { background: rgba(255,255,255,.16); border: 2px dashed rgba(255,255,255,.55); color: #fff; }
+.card { background: rgba(61,17,87,.75); border: 0; box-shadow: 0 10px 30px -12px rgba(0,0,0,.5); }
+.btn { background: linear-gradient(90deg,#ff4fb3,#ffb84f); color: #fff; font-family: "Fredoka"; font-size: 1rem; box-shadow: 0 4px 0 #b3166f; }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #b3166f; }
+.btn.ghost { background: rgba(255,255,255,.12); color: #fff; border: 2px solid #fff; box-shadow: none; }
+.form input, select, .toolbar input { border-radius: 999px; border: 2px solid rgba(255,255,255,.35); background: rgba(0,0,0,.2); }
+.miss { border-radius: 22px; background: #fff; color: #2b0b3f; border: 3px solid #fff; box-shadow: 0 8px 18px -8px rgba(0,0,0,.6); transform: rotate(-.6deg); }
+.grid .miss:nth-child(2n) { transform: rotate(.7deg); }
+.miss .ph { border-radius: 18px 18px 0 0; }
+.miss .ph.fallback { background: linear-gradient(135deg,#ffd1ee,#c9a7ff); color: #7b2ff7; font-family: "Fredoka"; }
+.miss .reg { color: #c2187f; font-weight: 800; }
+.miss .nm { font-family: "Fredoka"; font-weight: 600; }
+.miss.sel { border-color: #ff4fb3; box-shadow: 0 0 0 4px #ffd1ee, 0 0 24px #ff4fb3; transform: scale(1.03) rotate(0deg); }
+.miss.sel::after { content: "💖"; background: none; font-size: 1.3rem; }
+.miss .info { background: #fff; color: #7b2ff7; border: 2px solid #7b2ff7; }
+.miss .tag { background: #6ff5c2; }
+.steps button { border-radius: 999px; background: rgba(255,255,255,.14); border: 2px solid transparent; color: #fff; font-family: "Fredoka"; }
+.steps button.on { background: #fff; color: #c2187f; }
+.board li, .podium li { border-radius: 22px; background: rgba(255,255,255,.14); border: 0; }
+.board li.me, .podium li.me { background: rgba(255,79,179,.35); outline: 2px solid #fff; }
+.board .rk { color: #fff; font-family: "Fredoka"; font-size: 1.5rem; }
+.tabs { background: rgba(43,11,63,.92); border-top: 0; border-radius: 22px 22px 0 0; } .tabs button.on { color: #ff8fd0; }
+.bar { background: rgba(43,11,63,.95); border-top: 0; border-radius: 22px 22px 0 0; }
+.sheet { background: #3d1157; border: 3px solid #ff4fb3; }
+.toast { background: #fff; color: #c2187f; }
+.banner .lnk { color: #fff; }
+.toolbar input::placeholder { color: rgba(255,255,255,.7); }

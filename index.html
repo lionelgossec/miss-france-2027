@@ -7,6 +7,16 @@
   <title>Pronos Miss France 2027</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
   <link rel="stylesheet" href="style.css?v=202612062303">
+  <script>
+    // aperçu d'un thème : ?theme=gala | magazine | paillettes
+    (function () {
+      var t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("mf_theme");
+      if (!t || !/^[a-z]+$/.test(t)) return;
+      localStorage.setItem("mf_theme", t);
+      if (t === "base") return localStorage.removeItem("mf_theme");
+      document.write('<link rel="stylesheet" href="themes/' + t + '.css">');
+    })();
+  </script>
 </head>
 <body>
   <header class="top">

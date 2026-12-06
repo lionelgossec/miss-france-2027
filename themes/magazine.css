@@ -1,0 +1,140 @@
+/* Piste 2 — « Couverture de magazine » : fond ivoire, noir profond, rouge baiser, typo Didone */
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/47901d2d3e.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/b8654e1385.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/21224576a4.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/aad168b2dc.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/21224576a4.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/aad168b2dc.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/395290514d.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/567244088c.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/395290514d.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/567244088c.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/395290514d.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/567244088c.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root { --nuit:#f6f1ea; --nuit2:#ffffff; --nuit3:#e9e1d6; --or:#c8102e; --or2:#111111; --texte:#111111; --doux:#6f665c; --vert:#0f7a4a; --rouge:#c8102e; --r:0px; }
+body { font-family: "Inter", system-ui, sans-serif; background: #f6f1ea; color: #111; }
+h2, h3, .brand, .miss .nm, .finale h2, .board .pts { font-family: "Bodoni Moda", serif; }
+h2 { font-size: 1.9rem; font-weight: 800; letter-spacing: -.01em; color: #111; } h3 { font-style: italic; color: var(--or); }
+.top { background: #f6f1ea; border-bottom: 2px solid #111; }
+.brand { font-size: 1.35rem; font-weight: 800; text-transform: uppercase; letter-spacing: -.01em; }
+.brand b { color: var(--or); font-style: italic; text-transform: none; } .brand .crown { display: none; }
+.who { color: #6f665c; }
+.banner { background: #111; color: #f6f1ea; border: 0; border-radius: 0; font-size: .85rem; }
+.banner .lnk, .banner b { color: #ffd7dd; }
+.card { background: #fff; border: 0; border-top: 3px solid #111; border-radius: 0; }
+.btn { border-radius: 0; background: #111; color: #fff; text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; }
+.btn.ghost { background: transparent; color: #111; border: 1.5px solid #111; }
+.btn.danger { color: var(--or); border-color: var(--or); }
+.form input, select, .toolbar input { background: #fff; color: #111; border: 0; border-bottom: 1.5px solid #111; border-radius: 0; }
+.grid { gap: 2px; }
+@media (min-width: 700px) { .grid { gap: 4px; } }
+.miss { border-radius: 0; background: #111; border: 0; }
+.miss .ph { aspect-ratio: 3/4.4; filter: grayscale(.15) contrast(1.05); }
+.miss .ph.fallback { color: #f6f1ea; background: #2a2622; font-family: "Bodoni Moda", serif; font-style: italic; }
+.miss .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 8px 8px; background: linear-gradient(transparent, rgba(0,0,0,.85)); color: #fff; }
+.miss .reg { color: #ffd7dd; font-size: .6rem; letter-spacing: .16em; }
+.miss .nm { font-size: 1rem; font-weight: 500; line-height: 1.05; color: #fff; }
+.miss.sel { outline: 4px solid var(--or); outline-offset: -4px; box-shadow: none; }
+.miss.sel::after { background: var(--or); color: #fff; border-radius: 0; }
+.miss .info { background: rgba(255,255,255,.85); color: #111; border: 0; border-radius: 0; }
+.miss .tag { border-radius: 0; background: #fff; color: #111; text-transform: uppercase; letter-spacing: .1em; font-size: .6rem; }
+.miss.out { opacity: .18; }
+.steps button { border-radius: 0; background: transparent; border: 0; border-bottom: 2px solid #ddd; color: #6f665c; text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; }
+.steps button.on { background: transparent; color: #111; border-bottom-color: var(--or); }
+.board li, .podium li { background: #fff; border: 0; border-bottom: 1px solid #e3dbcf; border-radius: 0; }
+.board li.me { border-left: 4px solid var(--or); }
+.board .rk, .podium .md { font-family: "Bodoni Moda", serif; font-size: 1.8rem; font-weight: 800; color: #111; }
+.board .det { color: #6f665c; }
+.chip { background: #eee5d9; border-radius: 0; color: #111; } .chip.ok { background: #111; color: #fff; }
+.tabs { background: #111; border-top: 0; } .tabs button { color: #9b9289; } .tabs button.on { color: #fff; }
+.tabs button span { text-transform: uppercase; letter-spacing: .14em; font-size: .58rem; }
+.bar { background: #111; color: #fff; border-top: 0; } .bar .count { color: #fff; } .bar .btn { background: var(--or); }
+.sheet { background: #fff; color: #111; border: 0; border-radius: 0; }
+.sheet .x { background: #111; color: #fff; border: 0; border-radius: 0; }
+.modal { background: rgba(246,241,234,.85); }
+.toast { background: #111; color: #fff; border-radius: 0; }
+body.tv { background: #f6f1ea; }
