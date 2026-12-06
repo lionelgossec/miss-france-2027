@@ -108,7 +108,12 @@
   function showFiche(id, actionLabel, onAction) {
     const c = byId[id];
     const m = $("#modal");
-    m.innerHTML = `<div class="sheet">${photo(c, "")}
+    const pics = [c.photo, ...(c.extra || [])];
+    const more = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(`Miss ${c.region} 2027 ${c.nom}`);
+    m.innerHTML = `<div class="sheet">
+      <button class="x" id="m-x" aria-label="Fermer">✕</button>
+      <div class="gal">${pics.map((u) => photo({ ...c, photo: u }, "")).join("")}</div>
+      ${pics.length > 1 ? `<div class="muted" style="text-align:center;margin-top:6px">← glisse pour voir les ${pics.length} photos →</div>` : ""}
       <div class="body">
         <div class="muted">Miss ${esc(c.region)}</div>
         <h2 style="margin-top:4px">${esc(c.nom)}</h2>
@@ -119,6 +124,7 @@
           ${c.metier ? `<dt>Métier</dt><dd>${esc(c.metier)}</dd>` : ""}
           ${tagFor(c.id) ? `<dt>Résultat</dt><dd>${esc(tagFor(c.id))}</dd>` : ""}
         </dl>
+        <p><a class="morepics" href="${esc(more)}" target="_blank" rel="noopener">📸 Plus de photos de ${esc(c.nom.split(" ")[0])}</a></p>
         <div class="row">
           ${actionLabel ? `<button class="btn" id="m-act">${esc(actionLabel)}</button>` : ""}
           <button class="btn ghost" id="m-close">Fermer</button>
@@ -126,6 +132,7 @@
       </div></div>`;
     m.hidden = false;
     $("#m-close").onclick = () => (m.hidden = true);
+    $("#m-x").onclick = () => (m.hidden = true);
     m.onclick = (e) => { if (e.target === m) m.hidden = true; };
     if (actionLabel) $("#m-act").onclick = () => { m.hidden = true; onAction(); };
   }
@@ -163,6 +170,7 @@
     $("#f-go").onclick = async () => {
       try {
         const r = await api("mf_create_game", { p_code: $("#f-code").value.trim(), p_prenom: $("#f-prenom").value, p_pin: $("#f-pin").value.trim() });
+        localStorage.setItem("mf_code", $("#f-code").value.trim());
         login(r.token);
       } catch (e) { $("#f-err").textContent = e.message; }
     };
@@ -179,9 +187,12 @@
       <label>Ton code perso (4 chiffres, à retenir)</label><input id="f-pin" inputmode="numeric" maxlength="4" pattern="[0-9]*">
       <button class="btn full" id="f-go">C'est parti</button>
       <div class="err" id="f-err"></div></div>`;
+    if (code) $("#f-prenom").focus();
     $("#f-go").onclick = async () => {
       try {
         const r = await api("mf_join", { p_code: $("#f-code").value.trim(), p_prenom: $("#f-prenom").value, p_pin: $("#f-pin").value.trim() });
+        localStorage.setItem("mf_code", $("#f-code").value.trim());
+        history.replaceState(null, "", location.pathname);
         login(r.token);
       } catch (e) { $("#f-err").textContent = e.message; }
     };
@@ -328,7 +339,7 @@
         if (!done) S.mj = new Set();
       }
       html += `<div class="card"><h3>${done ? "Corriger la gagnante si besoin" : "Saisis le " + ROUND_NAME[round] + " officiel"}</h3>
-        <p class="muted">Touche les ${NEED[round] === 1 ? "la gagnante" : NEED[round] + " candidates annoncées"}, puis valide.</p>
+        <p class="muted">Touche ${NEED[round] === 1 ? "la gagnante" : "les " + NEED[round] + " candidates annoncées"}, puis valide.</p>
         ${!done ? `<button class="btn ghost" id="mj-reopen">↩︎ Rouvrir la manche</button>` : ""}</div>`;
       html += gridHTML(S.mj, round === 1 ? null : allowed(round));
       const b = bar(`<span class="count">${S.mj.size} / ${NEED[round]}</span>
@@ -341,8 +352,13 @@
           catch (e) { toast(e.message, true); }
         });
     }
-    html += `<div class="card"><h3>Inviter</h3><p class="muted">Lien à partager (le code de partie reste à donner de vive voix) :</p>
-      <p><code id="mj-link"></code></p><div id="qr"></div></div>
+    html += `<div class="card"><h3>Inviter</h3>
+      <p class="muted">Le lien et le QR code préremplissent le code de partie : l'invité n'a plus qu'à taper son prénom et son code perso.</p>
+      <div id="inv-need" class="row" hidden><input id="inv-code" inputmode="numeric" maxlength="4" placeholder="Code de partie" style="flex:1;width:auto">
+        <button class="btn ghost" id="inv-ok">OK</button></div>
+      <p><code id="mj-link" style="word-break:break-all"></code></p>
+      <div class="row" id="inv-btns"><button class="btn" id="inv-share">📤 Partager</button><button class="btn ghost" id="inv-copy">📋 Copier le lien</button></div>
+      <div id="qr" style="margin-top:12px"></div></div>
       <div class="card"><h3>Passer la main</h3>
       <select id="mj-who">${players().map((p) => `<option value="${esc(p.id)}"></option>`).join("")}</select>
       <button class="btn ghost" style="margin-top:10px" id="mj-give">Confier le rôle de maître du jeu</button></div>
@@ -353,9 +369,31 @@
       <button class="btn danger" id="mj-reset">Remettre à zéro</button></div>`;
     app.innerHTML = html;
 
-    const link = location.origin + location.pathname;
-    $("#mj-link").textContent = link;
-    drawQR(link);
+    const showInvite = () => {
+      const code = localStorage.getItem("mf_code") || "";
+      const ok = /^[0-9]{4}$/.test(code);
+      $("#inv-need").hidden = ok; $("#inv-btns").hidden = !ok;
+      const link = location.origin + location.pathname + (ok ? "?code=" + code : "");
+      $("#mj-link").textContent = ok ? link : "Indique le code de partie pour générer le lien d'invitation.";
+      $("#qr").innerHTML = "";
+      if (!ok) return;
+      drawQR(link);
+      $("#inv-copy").onclick = async () => {
+        try { await navigator.clipboard.writeText(link); toast("Lien copié ✓"); } catch { toast("Copie impossible, sélectionne le lien à la main", true); }
+      };
+      $("#inv-share").onclick = async () => {
+        const data = { title: "Pronos Miss France 2027", text: "Viens faire tes pronos pour Miss France 2027 👑", url: link };
+        if (navigator.share) { try { await navigator.share(data); } catch { /* partage annulé */ } }
+        else $("#inv-copy").click();
+      };
+      if (!navigator.share) $("#inv-share").hidden = true;
+    };
+    $("#inv-ok").onclick = () => {
+      const v = $("#inv-code").value.trim();
+      if (!/^[0-9]{4}$/.test(v)) return toast("Le code doit faire 4 chiffres", true);
+      localStorage.setItem("mf_code", v); showInvite();
+    };
+    showInvite();
     app.querySelectorAll("#mj-who option").forEach((op, i) => (op.textContent = players()[i].prenom + (players()[i].id === S.st.me ? " (toi)" : "")));
     $("#mj-who").value = S.st.me;
 
@@ -377,7 +415,7 @@
         async () => { try { await api("mf_set_master", { p_token: S.token, p_player: pid }); S.tab = "jouer"; S.raw = ""; await refresh(); } catch (e) { toast(e.message, true); } });
     };
     $("#mj-setcode").onclick = async () => {
-      try { await api("mf_set_code", { p_token: S.token, p_code: $("#mj-code").value.trim() }); toast("Code changé ✓"); $("#mj-code").value = ""; }
+      try { await api("mf_set_code", { p_token: S.token, p_code: $("#mj-code").value.trim() }); toast("Code changé ✓"); localStorage.setItem("mf_code", $("#mj-code").value.trim()); $("#mj-code").value = ""; renderMJ(); }
       catch (e) { toast(e.message, true); }
     };
     $("#mj-reset").onclick = () => {
@@ -393,18 +431,20 @@
   // QR code généré dans le navigateur (bibliothèque chargée à la demande)
   function drawQR(text) {
     const box = $("#qr");
+    box.dataset.text = text;
     const draw = () => {
       try {
         const q = window.qrcode(0, "M"); q.addData(text); q.make();
+        const box = $("#qr"); if (!box) return;
         box.innerHTML = `<div style="background:#fff;display:inline-block;padding:10px;border-radius:10px">${q.createSvgTag(5, 0)}</div>`;
-      } catch { box.textContent = ""; }
+      } catch { /* QR indisponible */ }
     };
     if (window.qrcode) return draw();
     if (drawQR.loading) return;
     drawQR.loading = true;
     const s = document.createElement("script");
     s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";
-    s.onload = () => { const b = $("#qr"); if (b) draw(); };
+    s.onload = () => { const b = $("#qr"); if (b && b.dataset.text) { text = b.dataset.text; draw(); } };
     document.head.appendChild(s);
   }
 
@@ -492,6 +532,7 @@
   document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { S.tab = b.dataset.tab; S.filter = ""; render(); scrollTo(0, 0); }));
   // la fenêtre de fiche fermée, on rattrape un éventuel rafraîchissement manqué
   new MutationObserver(() => { if ($("#modal").hidden && S.st) render(); }).observe($("#modal"), { attributes: true, attributeFilter: ["hidden"] });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#modal").hidden = true; });
   setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   refresh();
