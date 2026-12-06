@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1230">
+  <title>Pronos Miss France 2027</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="crown">👑</span> Pronos <b>Miss France 2027</b></div>
+    <div id="who" class="who"></div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main id="app">
+    <p class="loading">Chargement…</p>
+  </main>
+
+  <nav id="tabs" class="tabs" hidden>
+    <button data-tab="jouer" class="on">🎯<span>Jouer</span></button>
+    <button data-tab="classement">🏆<span>Classement</span></button>
+    <button data-tab="pronos">👀<span>Pronos</span></button>
+    <button data-tab="mj" id="tab-mj" hidden>🎬<span>Maître du jeu</span></button>
+  </nav>
+
+  <div id="modal" class="modal" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+  <canvas id="confetti" class="confetti"></canvas>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

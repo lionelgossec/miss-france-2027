@@ -1,0 +1,498 @@
+"use strict";
+(() => {
+  const C = window.CANDIDATES;
+  const byId = Object.fromEntries(C.map((c) => [c.id, c]));
+  const NEED = { 1: 15, 2: 5, 3: 1 };
+  const ROUND_NAME = { 1: "Top 15", 2: "Top 5", 3: "Miss France" };
+  const POLL_MS = 3000;
+
+  const S = {
+    token: localStorage.getItem("mf_token") || null,
+    st: null, raw: "", tab: "jouer", filter: "",
+    draft: null, draftRound: null, // pronos en cours
+    mj: new Set(), mjKey: null,    // résultats en cours de saisie
+  };
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const app = $("#app");
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+  // ---------- accès Supabase ----------
+  const configured = () => /^https?:\/\/.+/.test(window.SUPABASE_URL || "") && !/XXXX/.test(window.SUPABASE_URL) && !/COLLE/.test(window.SUPABASE_KEY || "");
+  async function api(fn, args) {
+    const key = window.SUPABASE_KEY;
+    const headers = { apikey: key, "Content-Type": "application/json" };
+    if (key.startsWith("eyJ")) headers.Authorization = "Bearer " + key; // ancienne clé "anon"
+    const r = await fetch(window.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers, body: JSON.stringify(args) });
+    const txt = await r.text();
+    let data = null;
+    try { data = txt ? JSON.parse(txt) : null; } catch { /* réponse non JSON */ }
+    if (!r.ok) throw new Error((data && data.message) || "Erreur réseau (" + r.status + ")");
+    return data;
+  }
+
+  function toast(msg, bad) {
+    const t = $("#toast");
+    t.textContent = msg; t.className = "toast" + (bad ? " bad" : ""); t.hidden = false;
+    clearTimeout(toast.h); toast.h = setTimeout(() => (t.hidden = true), 2600);
+  }
+
+  // ---------- état dérivé ----------
+  const phase = () => S.st.phase;
+  const openRound = () => (phase() % 2 === 1 && phase() < 7 ? (phase() + 1) / 2 : null);
+  const closedRound = () => (phase() % 2 === 0 ? phase() / 2 : null);
+  const isMaster = () => S.st.master_id === S.st.me;
+  const players = () => S.st.players;
+  const pname = (id) => (players().find((p) => p.id === id) || {}).prenom || "?";
+  const picksOf = (pid, round) => { const p = S.st.picks.find((x) => x.player === pid && x.round === round); return p ? p.ids : null; };
+  const submitted = (pid, round) => S.st.submitted.some((x) => x.player === pid && x.round === round);
+  const res = () => S.st.results;
+  const allowed = (round) => (round === 1 ? C.map((c) => c.id) : round === 2 ? res().top15 : res().top5);
+
+  function scores() {
+    const r = res();
+    const rows = players().map((p) => {
+      const p1 = picksOf(p.id, 1) || [], p2 = picksOf(p.id, 2) || [], p3 = picksOf(p.id, 3) || [];
+      const h1 = r.top15.length ? p1.filter((x) => r.top15.includes(x)).length : 0;
+      const h2 = r.top5.length ? p2.filter((x) => r.top5.includes(x)).length : 0;
+      const w = r.winner != null && p3[0] === r.winner;
+      return { id: p.id, prenom: p.prenom, h1, h2, w, total: h1 + 3 * h2 + (w ? 10 : 0) };
+    });
+    rows.sort((a, b) => b.total - a.total || (b.w - a.w) || b.h2 - a.h2 || a.prenom.localeCompare(b.prenom));
+    rows.forEach((row, i) => {
+      const prev = rows[i - 1];
+      row.rank = prev && prev.total === row.total && prev.w === row.w && prev.h2 === row.h2 ? prev.rank : i + 1;
+    });
+    return rows;
+  }
+
+  // ---------- éléments communs ----------
+  function photo(c, cls = "ph") {
+    return `<img class="${cls}" src="${esc(c.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-ini="${esc(c.nom.split(" ").map((w) => w[0]).join("").slice(0, 2))}">`;
+  }
+  // remplace une photo qui ne charge pas par les initiales
+  document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (img.tagName !== "IMG" || !img.dataset.ini) return;
+    const d = document.createElement("div");
+    d.className = img.className + " fallback"; d.textContent = img.dataset.ini;
+    img.replaceWith(d);
+  }, true);
+
+  function tagFor(id) {
+    const r = res();
+    if (r.winner === id) return "👑 Miss France";
+    if (r.top5.includes(id)) return "Top 5";
+    if (r.top15.includes(id)) return "Top 15";
+    return "";
+  }
+
+  function card(c, { selected, out, info = true }) {
+    const tag = tagFor(c.id);
+    return `<button class="miss${selected ? " sel" : ""}${out ? " out" : ""}" data-id="${c.id}">
+      ${photo(c)}
+      ${info ? `<span class="info" data-info="${c.id}">i</span>` : ""}
+      ${tag ? `<span class="tag">${esc(tag)}</span>` : ""}
+      <div class="cap"><div class="reg">${esc(c.region)}</div><div class="nm">${esc(c.nom)}</div></div>
+    </button>`;
+  }
+
+  function gridHTML(selectedSet, allowedIds) {
+    const f = S.filter.trim().toLowerCase();
+    let list = C.filter((c) => !f || (c.nom + " " + c.region + " " + c.ville).toLowerCase().includes(f));
+    if (allowedIds) list = [...list.filter((c) => allowedIds.includes(c.id)), ...list.filter((c) => !allowedIds.includes(c.id))];
+    return `<div class="toolbar"><input id="search" type="search" placeholder="Rechercher une miss ou une région" value="${esc(S.filter)}"></div>
+      <div class="grid">${list.map((c) => card(c, { selected: selectedSet.has(c.id), out: allowedIds && !allowedIds.includes(c.id) })).join("")}</div>`;
+  }
+
+  function showFiche(id, actionLabel, onAction) {
+    const c = byId[id];
+    const m = $("#modal");
+    m.innerHTML = `<div class="sheet">${photo(c, "")}
+      <div class="body">
+        <div class="muted">Miss ${esc(c.region)}</div>
+        <h2 style="margin-top:4px">${esc(c.nom)}</h2>
+        <dl>
+          <dt>Âge</dt><dd>${esc(c.age)} ans</dd>
+          <dt>Taille</dt><dd>${esc(c.taille)}</dd>
+          <dt>Ville</dt><dd>${esc(c.ville)}</dd>
+          ${c.metier ? `<dt>Métier</dt><dd>${esc(c.metier)}</dd>` : ""}
+          ${tagFor(c.id) ? `<dt>Résultat</dt><dd>${esc(tagFor(c.id))}</dd>` : ""}
+        </dl>
+        <div class="row">
+          ${actionLabel ? `<button class="btn" id="m-act">${esc(actionLabel)}</button>` : ""}
+          <button class="btn ghost" id="m-close">Fermer</button>
+        </div>
+      </div></div>`;
+    m.hidden = false;
+    $("#m-close").onclick = () => (m.hidden = true);
+    m.onclick = (e) => { if (e.target === m) m.hidden = true; };
+    if (actionLabel) $("#m-act").onclick = () => { m.hidden = true; onAction(); };
+  }
+
+  function confirmBox(html, okLabel, onOk, danger) {
+    const m = $("#modal");
+    m.innerHTML = `<div class="sheet"><div class="body">${html}
+      <div class="row" style="margin-top:14px"><button class="btn ${danger ? "danger" : ""}" id="c-ok">${esc(okLabel)}</button>
+      <button class="btn ghost" id="c-no">Annuler</button></div></div></div>`;
+    m.hidden = false;
+    $("#c-no").onclick = () => (m.hidden = true);
+    m.onclick = (e) => { if (e.target === m) m.hidden = true; };
+    $("#c-ok").onclick = async () => { m.hidden = true; await onOk(); };
+  }
+
+  function bar(html) {
+    let b = $("#bar");
+    if (!html) { if (b) b.remove(); document.body.classList.remove("has-bar"); return; }
+    if (!b) { b = document.createElement("div"); b.id = "bar"; b.className = "bar"; document.body.appendChild(b); }
+    b.innerHTML = html; document.body.classList.add("has-bar");
+    return b;
+  }
+
+  // ---------- écrans de connexion ----------
+  function renderSetup() {
+    $("#tabs").hidden = true; $("#banner").hidden = true; bar(null);
+    app.innerHTML = `<div class="form card">
+      <h2>Créer la partie</h2>
+      <p class="muted">Aucune partie n'existe encore. Tu en deviens le maître du jeu.</p>
+      <label>Ton prénom</label><input id="f-prenom" maxlength="30" autocomplete="given-name">
+      <label>Ton code perso (4 chiffres, pour te reconnecter)</label><input id="f-pin" inputmode="numeric" maxlength="4" pattern="[0-9]*">
+      <label>Code de la partie (4 chiffres, à donner aux invités)</label><input id="f-code" inputmode="numeric" maxlength="4" pattern="[0-9]*">
+      <button class="btn full" id="f-go">Créer la partie</button>
+      <div class="err" id="f-err"></div></div>`;
+    $("#f-go").onclick = async () => {
+      try {
+        const r = await api("mf_create_game", { p_code: $("#f-code").value.trim(), p_prenom: $("#f-prenom").value, p_pin: $("#f-pin").value.trim() });
+        login(r.token);
+      } catch (e) { $("#f-err").textContent = e.message; }
+    };
+  }
+
+  function renderJoin() {
+    $("#tabs").hidden = true; $("#banner").hidden = true; bar(null);
+    const code = new URLSearchParams(location.search).get("code") || "";
+    app.innerHTML = `<div class="form card">
+      <h2>Rejoindre la soirée 👑</h2>
+      <p class="muted">Déjà inscrit ? Mets le même prénom et le même code perso pour retrouver tes pronos.</p>
+      <label>Code de la partie</label><input id="f-code" inputmode="numeric" maxlength="4" pattern="[0-9]*" value="${esc(code)}">
+      <label>Ton prénom</label><input id="f-prenom" maxlength="30" autocomplete="given-name">
+      <label>Ton code perso (4 chiffres, à retenir)</label><input id="f-pin" inputmode="numeric" maxlength="4" pattern="[0-9]*">
+      <button class="btn full" id="f-go">C'est parti</button>
+      <div class="err" id="f-err"></div></div>`;
+    $("#f-go").onclick = async () => {
+      try {
+        const r = await api("mf_join", { p_code: $("#f-code").value.trim(), p_prenom: $("#f-prenom").value, p_pin: $("#f-pin").value.trim() });
+        login(r.token);
+      } catch (e) { $("#f-err").textContent = e.message; }
+    };
+  }
+
+  function login(token) {
+    S.token = token; localStorage.setItem("mf_token", token);
+    S.raw = ""; S.draft = null; S.draftRound = null; S.tab = "jouer";
+    refresh();
+  }
+  function logout() {
+    localStorage.removeItem("mf_token"); S.token = null; S.st = null; S.raw = "";
+    $("#who").textContent = ""; refresh();
+  }
+
+  // ---------- onglet Jouer ----------
+  function renderJouer() {
+    const r = openRound();
+    if (r) {
+      if (S.draftRound !== r || !S.draft) {
+        S.draftRound = r;
+        S.draft = new Set(picksOf(S.st.me, r) || []);
+      }
+      const need = NEED[r], al = allowed(r);
+      app.innerHTML = gridHTML(S.draft, r === 1 ? null : al);
+      const mine = picksOf(S.st.me, r);
+      const same = mine && mine.length === S.draft.size && mine.every((x) => S.draft.has(x));
+      const b = bar(`<span class="count">${S.draft.size} / ${need}</span>
+        <span class="muted">${same ? "✓ Prono enregistré" : mine ? "Modifié, pense à valider" : ""}</span>
+        <button class="btn" id="b-go" ${S.draft.size === need && !same ? "" : "disabled"}>Valider</button>`);
+      $("#b-go", b).onclick = async () => {
+        try { await api("mf_submit", { p_token: S.token, p_round: r, p_ids: [...S.draft] }); toast("Prono enregistré ✓"); S.raw = ""; refresh(); }
+        catch (e) { toast(e.message, true); }
+      };
+      wireGrid((id) => {
+        if (!al.includes(id)) return showFiche(id);
+        if (need === 1) S.draft = new Set([id]);
+        else if (S.draft.has(id)) S.draft.delete(id);
+        else if (S.draft.size >= need) return toast(`Déjà ${need} choisies : retire-en une d'abord.`, true);
+        else S.draft.add(id);
+        renderJouer();
+      });
+    } else {
+      bar(null);
+      const shown = new Set();
+      for (const rr of [1, 2, 3]) (picksOf(S.st.me, rr) || []).forEach((x) => shown.add(x));
+      const last = closedRound() || 3;
+      const mine = new Set(picksOf(S.st.me, last) || []);
+      app.innerHTML = gridHTML(mine.size ? mine : shown, null);
+      wireGrid((id) => showFiche(id));
+    }
+  }
+
+  function wireGrid(onTap) {
+    const s = $("#search");
+    if (s) s.oninput = () => { S.filter = s.value; const pos = s.selectionStart; render(); const s2 = $("#search"); s2.focus(); s2.setSelectionRange(pos, pos); };
+    app.querySelectorAll(".miss").forEach((el) => {
+      el.onclick = (e) => {
+        const id = +el.dataset.id;
+        if (e.target.dataset.info) return showFiche(id);
+        onTap(id);
+      };
+    });
+  }
+
+  // ---------- onglet Classement ----------
+  function renderClassement() {
+    bar(null);
+    const rows = scores(), r = res(), o = openRound();
+    app.innerHTML = `<h2>Classement</h2>
+      <ol class="board">${rows.map((x) => `<li class="${x.id === S.st.me ? "me" : ""}">
+        <span class="rk">${x.rank}</span>
+        <span><b></b>${o ? (submitted(x.id, o) ? ' <span class="muted">✓ a joué</span>' : ' <span class="muted">⏳</span>') : ""}
+          <div class="det">Top 15 : ${r.top15.length ? x.h1 + "/15" : "–"} · Top 5 : ${r.top5.length ? x.h2 + "/5" : "–"} · Miss : ${r.winner != null ? (x.w ? "✓" : "✗") : "–"}</div></span>
+        <span class="pts">${x.total} pt${x.total > 1 ? "s" : ""}</span></li>`).join("")}</ol>
+      <p class="muted">Barème : 1 pt par demi-finaliste, 3 pts par finaliste, 10 pts pour la Miss France. Égalité départagée par la gagnante, puis le top 5.</p>
+      <button class="btn ghost" id="tv">📺 Mode télé</button>`;
+    // prénoms insérés en texte brut
+    app.querySelectorAll(".board li b").forEach((b, i) => (b.textContent = rows[i].prenom));
+    $("#tv").onclick = () => {
+      document.body.classList.add("tv");
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      render();
+    };
+    if (document.body.classList.contains("tv")) {
+      $("#tv").remove();
+      const x = document.createElement("button");
+      x.className = "btn ghost tvexit"; x.textContent = "✕";
+      x.onclick = () => { document.body.classList.remove("tv"); if (document.fullscreenElement) document.exitFullscreen(); render(); };
+      app.appendChild(x);
+    }
+  }
+
+  // ---------- onglet Pronos ----------
+  function renderPronos() {
+    bar(null);
+    const r = res(), o = openRound();
+    let html = "";
+    if (o) {
+      html += `<div class="card"><b>Manche ${ROUND_NAME[o]} en cours.</b> Les pronos seront dévoilés à la fermeture.
+        <div class="mini" id="who-played"></div></div>`;
+    }
+    for (const rr of [3, 2, 1]) {
+      if (phase() < rr * 2) continue;
+      const ref = rr === 1 ? r.top15 : rr === 2 ? r.top5 : r.winner != null ? [r.winner] : [];
+      html += `<h2>${ROUND_NAME[rr]}</h2>`;
+      for (const p of players()) {
+        const ids = picksOf(p.id, rr);
+        html += `<div class="card"><b class="pn" data-pid="${esc(p.id)}"></b>
+          ${ids ? `<div class="mini">${ids.map((id) => `<span class="chip ${ref.length ? (ref.includes(id) ? "ok" : "ko") : ""}">${esc(byId[id].region)}</span>`).join("")}</div>`
+                : `<div class="muted">Pas de prono</div>`}</div>`;
+      }
+    }
+    if (!html) html = `<p class="muted">Rien à voir pour l'instant.</p>`;
+    app.innerHTML = html;
+    app.querySelectorAll(".pn").forEach((b) => (b.textContent = pname(b.dataset.pid)));
+    const wp = $("#who-played");
+    if (wp) players().forEach((p) => {
+      const s = document.createElement("span");
+      s.className = "chip" + (submitted(p.id, o) ? " ok" : "");
+      s.textContent = (submitted(p.id, o) ? "✓ " : "⏳ ") + p.prenom;
+      wp.appendChild(s);
+    });
+  }
+
+  // ---------- onglet Maître du jeu ----------
+  function renderMJ() {
+    if (!isMaster()) { S.tab = "jouer"; return render(); }
+    const o = openRound(), c = closedRound(), done = phase() === 7;
+    let html = "";
+    if (o) {
+      const n = players().filter((p) => submitted(p.id, o)).length;
+      html += `<div class="card"><h3>Manche ${ROUND_NAME[o]} ouverte</h3>
+        <p>${n} joueur(s) sur ${players().length} ont validé.</p>
+        <p class="muted">Ferme les pronos quand l'annonce commence à la télé.</p>
+        <button class="btn" id="mj-close">🔒 Fermer les pronos</button></div>`;
+      bar(null);
+    } else if (c || done) {
+      const round = done ? 3 : c;
+      const key = phase() + ":" + round;
+      if (S.mjKey !== key) {
+        S.mjKey = key;
+        S.mj = new Set(round === 1 ? res().top15 : round === 2 ? res().top5 : res().winner != null ? [res().winner] : []);
+        if (!done) S.mj = new Set();
+      }
+      html += `<div class="card"><h3>${done ? "Corriger la gagnante si besoin" : "Saisis le " + ROUND_NAME[round] + " officiel"}</h3>
+        <p class="muted">Touche les ${NEED[round] === 1 ? "la gagnante" : NEED[round] + " candidates annoncées"}, puis valide.</p>
+        ${!done ? `<button class="btn ghost" id="mj-reopen">↩︎ Rouvrir la manche</button>` : ""}</div>`;
+      html += gridHTML(S.mj, round === 1 ? null : allowed(round));
+      const b = bar(`<span class="count">${S.mj.size} / ${NEED[round]}</span>
+        <button class="btn" id="mj-go" ${S.mj.size === NEED[round] ? "" : "disabled"}>Valider les résultats</button>`);
+      $("#mj-go", b).onclick = () => confirmBox(
+        `<h3>Confirmer ${ROUND_NAME[round]} ?</h3><div class="mini">${[...S.mj].map((id) => `<span class="chip">${esc(byId[id].region)}</span>`).join("")}</div>
+         <p class="muted">${round < 3 ? "La manche suivante s'ouvrira aussitôt." : "Le classement final s'affiche pour tous."}</p>`,
+        "Valider", async () => {
+          try { await api("mf_results", { p_token: S.token, p_ids: [...S.mj] }); toast("Résultats enregistrés ✓"); S.raw = ""; await refresh(); }
+          catch (e) { toast(e.message, true); }
+        });
+    }
+    html += `<div class="card"><h3>Inviter</h3><p class="muted">Lien à partager (le code de partie reste à donner de vive voix) :</p>
+      <p><code id="mj-link"></code></p><div id="qr"></div></div>
+      <div class="card"><h3>Passer la main</h3>
+      <select id="mj-who">${players().map((p) => `<option value="${esc(p.id)}"></option>`).join("")}</select>
+      <button class="btn ghost" style="margin-top:10px" id="mj-give">Confier le rôle de maître du jeu</button></div>
+      <div class="card"><h3>Code de partie</h3><div class="row"><input id="mj-code" inputmode="numeric" maxlength="4" placeholder="Nouveau code" style="flex:1;width:auto">
+      <button class="btn ghost" id="mj-setcode">Changer</button></div></div>
+      <div class="card"><h3>Remise à zéro</h3><p class="muted">Pour repartir de zéro après la partie test : efface tous les pronos et résultats.</p>
+      <label class="row" style="margin:8px 0"><input type="checkbox" id="mj-drop" style="width:auto"> Effacer aussi les joueurs (sauf toi)</label>
+      <button class="btn danger" id="mj-reset">Remettre à zéro</button></div>`;
+    app.innerHTML = html;
+
+    const link = location.origin + location.pathname;
+    $("#mj-link").textContent = link;
+    drawQR(link);
+    app.querySelectorAll("#mj-who option").forEach((op, i) => (op.textContent = players()[i].prenom + (players()[i].id === S.st.me ? " (toi)" : "")));
+    $("#mj-who").value = S.st.me;
+
+    if ($("#mj-close")) $("#mj-close").onclick = () => confirmBox(`<h3>Fermer les pronos ?</h3><p>Plus personne ne pourra modifier ses choix pour cette manche.</p>`,
+      "Fermer", async () => { try { await api("mf_close", { p_token: S.token }); S.raw = ""; await refresh(); } catch (e) { toast(e.message, true); } });
+    if ($("#mj-reopen")) $("#mj-reopen").onclick = async () => { try { await api("mf_reopen", { p_token: S.token }); S.raw = ""; await refresh(); } catch (e) { toast(e.message, true); } };
+    if (c || done) wireGrid((id) => {
+      const round = done ? 3 : c, al = allowed(round);
+      if (!al.includes(id)) return;
+      if (NEED[round] === 1) S.mj = new Set([id]);
+      else if (S.mj.has(id)) S.mj.delete(id);
+      else if (S.mj.size < NEED[round]) S.mj.add(id);
+      renderMJ();
+    });
+    $("#mj-give").onclick = () => {
+      const pid = $("#mj-who").value;
+      if (pid === S.st.me) return;
+      confirmBox(`<h3>Confier le rôle à ${esc(pname(pid))} ?</h3><p class="muted">Tu ne verras plus cet onglet, sauf s'il ou elle te le rend.</p>`, "Confier",
+        async () => { try { await api("mf_set_master", { p_token: S.token, p_player: pid }); S.tab = "jouer"; S.raw = ""; await refresh(); } catch (e) { toast(e.message, true); } });
+    };
+    $("#mj-setcode").onclick = async () => {
+      try { await api("mf_set_code", { p_token: S.token, p_code: $("#mj-code").value.trim() }); toast("Code changé ✓"); $("#mj-code").value = ""; }
+      catch (e) { toast(e.message, true); }
+    };
+    $("#mj-reset").onclick = () => {
+      const drop = $("#mj-drop").checked;
+      confirmBox(`<h3>Tout remettre à zéro ?</h3><p>Tous les pronos et résultats seront effacés${drop ? ", ainsi que tous les joueurs sauf toi" : ""}. C'est définitif.</p>`,
+        "Remettre à zéro", async () => {
+          try { await api("mf_reset", { p_token: S.token, p_drop_players: drop }); S.draft = null; S.draftRound = null; S.mjKey = null; toast("Partie remise à zéro"); S.raw = ""; await refresh(); }
+          catch (e) { toast(e.message, true); }
+        }, true);
+    };
+  }
+
+  // QR code généré dans le navigateur (bibliothèque chargée à la demande)
+  function drawQR(text) {
+    const box = $("#qr");
+    const draw = () => {
+      try {
+        const q = window.qrcode(0, "M"); q.addData(text); q.make();
+        box.innerHTML = `<div style="background:#fff;display:inline-block;padding:10px;border-radius:10px">${q.createSvgTag(5, 0)}</div>`;
+      } catch { box.textContent = ""; }
+    };
+    if (window.qrcode) return draw();
+    if (drawQR.loading) return;
+    drawQR.loading = true;
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";
+    s.onload = () => { const b = $("#qr"); if (b) draw(); };
+    document.head.appendChild(s);
+  }
+
+  // ---------- confettis ----------
+  function confetti() {
+    const cv = $("#confetti"), ctx = cv.getContext("2d");
+    cv.width = innerWidth; cv.height = innerHeight;
+    const cols = ["#e7c26a", "#f6e3a8", "#ffffff", "#ff8fb1", "#8fd3ff"];
+    const ps = Array.from({ length: 180 }, () => ({
+      x: Math.random() * cv.width, y: -20 - Math.random() * cv.height, r: 4 + Math.random() * 6,
+      vy: 2 + Math.random() * 3, vx: -1.5 + Math.random() * 3, a: Math.random() * 6, c: cols[(Math.random() * cols.length) | 0],
+    }));
+    const t0 = performance.now();
+    (function step(t) {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (const p of ps) {
+        p.y += p.vy; p.x += p.vx; p.a += 0.1;
+        ctx.fillStyle = p.c; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore();
+      }
+      if (t - t0 < 5000) requestAnimationFrame(step); else ctx.clearRect(0, 0, cv.width, cv.height);
+    })(t0);
+  }
+  function maybeCelebrate() {
+    const w = res().winner;
+    if (w == null) return;
+    const key = "mf_party_" + w + "_" + S.st.me;
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+    const mine = picksOf(S.st.me, 3);
+    if (mine && mine[0] === w) { confetti(); toast("👑 Tu as trouvé la Miss France ! +10 pts"); }
+    else toast("👑 Miss France 2027 : Miss " + byId[w].region);
+  }
+
+  // ---------- rendu général ----------
+  function bannerText() {
+    const o = openRound(), c = closedRound(), r = res();
+    if (phase() === 7) return `👑 Miss France 2027 : <b>${esc(byId[r.winner].nom)}</b>, Miss ${esc(byId[r.winner].region)}`;
+    if (o) {
+      const done = submitted(S.st.me, o);
+      return `🎯 Manche ${o}/3 ouverte : choisis ${o === 3 ? "ta <b>Miss France</b>" : "ton <b>" + ROUND_NAME[o] + "</b>"}${o > 1 ? " parmi les qualifiées" : ""}. ${done ? "✓ Prono enregistré, modifiable jusqu'à la fermeture." : ""}`;
+    }
+    return `🔒 Manche ${c}/3 fermée : en attente des résultats officiels.`;
+  }
+
+  function render() {
+    if (!S.st) return;
+    if (!S.st.exists) return renderSetup();
+    if (!S.st.auth) return renderJoin();
+    $("#tabs").hidden = false;
+    $("#tab-mj").hidden = !isMaster();
+    $("#who").innerHTML = "";
+    const n = document.createElement("span"); n.textContent = pname(S.st.me) + (isMaster() ? " · 🎬 MJ" : "");
+    const out = document.createElement("a"); out.href = "#"; out.textContent = "changer"; out.style.cssText = "color:var(--or);margin-left:8px";
+    out.onclick = (e) => { e.preventDefault(); logout(); };
+    $("#who").append(n, out);
+    const bn = $("#banner"); bn.hidden = false; bn.innerHTML = bannerText();
+    document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === S.tab));
+    const focused = document.activeElement && document.activeElement.id === "search" ? document.activeElement.selectionStart : null;
+    const y = scrollY;
+    ({ jouer: renderJouer, classement: renderClassement, pronos: renderPronos, mj: renderMJ })[S.tab]();
+    if (focused !== null && $("#search")) { const s = $("#search"); s.focus({ preventScroll: true }); s.setSelectionRange(focused, focused); }
+    scrollTo(0, y);
+    maybeCelebrate();
+  }
+
+  async function refresh() {
+    if (!configured()) {
+      app.innerHTML = `<div class="card form"><h2>Configuration manquante</h2><p>Renseigne l'URL et la clé publique Supabase dans <code>config.js</code>.</p></div>`;
+      return;
+    }
+    try {
+      const st = await api("mf_state", { p_token: S.token });
+      const raw = JSON.stringify(st);
+      if (raw === S.raw) return; // rien de neuf : on ne redessine pas (garde le focus et le défilement)
+      const prevPhase = S.st && S.st.phase;
+      S.raw = raw; S.st = st;
+      if (st.auth === false && S.token) { localStorage.removeItem("mf_token"); S.token = null; }
+      if (prevPhase && st.phase !== prevPhase && st.phase % 2 === 1 && st.phase < 7) toast("🎯 Nouvelle manche ouverte !");
+      if ($("#modal").hidden || !S.st.auth) render();
+    } catch (e) {
+      if (!S.st) app.innerHTML = `<div class="card form"><h2>Connexion impossible</h2><p class="muted"></p></div>`, ($("#app .muted").textContent = e.message);
+    }
+  }
+
+  document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { S.tab = b.dataset.tab; S.filter = ""; render(); scrollTo(0, 0); }));
+  // la fenêtre de fiche fermée, on rattrape un éventuel rafraîchissement manqué
+  new MutationObserver(() => { if ($("#modal").hidden && S.st) render(); }).observe($("#modal"), { attributes: true, attributeFilter: ["hidden"] });
+  setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  refresh();
+})();
