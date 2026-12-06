@@ -179,3 +179,18 @@ body.tv h2 { font-size: 2.6vw; }
 .steps button.on { background: var(--or); color: #2a1f00; border-color: var(--or); font-weight: 700; }
 .miss .mark { position: absolute; top: 38px; right: 6px; font-size: 1.2rem; filter: drop-shadow(0 1px 2px #000); }
 .boards { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; }
+
+/* liens dans la bannière, écran final et podiums */
+.lnk { background: none; border: 0; padding: 0; color: var(--or); text-decoration: underline; cursor: pointer; font: inherit; font-weight: 600; }
+.finale { text-align: center; }
+.finale .fw img, .finale .fw .fallback { width: 160px; height: 210px; object-fit: cover; object-position: top; border-radius: 16px; border: 3px solid var(--or); margin: 8px auto 0; display: block; }
+.finale .fw .fallback { display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--or); background: var(--nuit3); }
+.finale .yay { color: var(--vert); font-weight: 700; }
+.pods { display: grid; gap: 4px; text-align: left; }
+@media (min-width: 900px) { .pods { grid-template-columns: 1fr 1fr; gap: 24px; } }
+.podium { list-style: none; padding: 0; margin: 6px 0; }
+.podium li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; padding: 8px 12px; margin: 5px 0; border-radius: var(--r); background: var(--nuit3); }
+.podium li.me { outline: 2px solid var(--or); }
+.podium .md { font-size: 1.4rem; }
+body.tv .finale h2 { font-size: 3vw; }
+body.tv .podium li { font-size: 2vw; }

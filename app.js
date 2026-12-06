@@ -329,13 +329,18 @@
     const modes = tv ? ["live", "avant"] : [S.board || "live"];
     const title = { live: "🎬 En direct", avant: "🔮 Avant l'émission" };
     const boards = modes.map((m) => ({ m, ...boardHTML(m) }));
-    app.innerHTML = (tv ? "" : `<div class="steps"><button data-board="live" class="${modes[0] === "live" ? "on" : ""}">${title.live}</button>
+    const fin = phase() === 7 && r.winner != null;
+    app.innerHTML = (fin && tv ? `<div class="card">${finaleHTML()}</div>` : "")
+      + (fin && !tv ? `<button class="btn full" id="see-finale" style="margin-top:12px">🏆 Voir les résultats et les podiums</button>` : "")
+      + (tv ? "" : `<div class="steps"><button data-board="live" class="${modes[0] === "live" ? "on" : ""}">${title.live}</button>
         <button data-board="avant" class="${modes[0] === "avant" ? "on" : ""}">${title.avant}</button></div>`)
       + `<div class="${tv ? "boards" : ""}">${boards.map((x) => `<div>${tv ? `<h2>${title[x.m]}</h2>` : ""}${x.html}</div>`).join("")}</div>
       <p class="muted">${modes[0] === "avant" && !tv ? "Avant l'émission : ton Top 15, tes ⭐ et ta 👑 choisis avant la fermeture de la manche 1. " : ""}Barème : 1 pt par demi-finaliste, 3 pts par finaliste, 10 pts pour la Miss France. Égalité départagée par la gagnante, puis le top 5.</p>
       <button class="btn ghost" id="tv">📺 Mode télé</button>`;
     // prénoms insérés en texte brut
     boards.forEach((x) => app.querySelectorAll(`.board[data-mode="${x.m}"] li b`).forEach((b, i) => (b.textContent = x.rows[i].prenom)));
+    fillNames(app);
+    if ($("#see-finale")) $("#see-finale").onclick = showFinale;
     app.querySelectorAll("[data-board]").forEach((x) => (x.onclick = () => { S.board = x.dataset.board; renderClassement(); }));
     $("#tv").onclick = () => {
       document.body.classList.add("tv");
@@ -423,7 +428,10 @@
         `<h3>Confirmer ${ROUND_NAME[round]} ?</h3><div class="mini">${[...S.mj].map((id) => `<span class="chip">${esc(byId[id].region)}</span>`).join("")}</div>
          <p class="muted">${round < 3 ? "La manche suivante s'ouvrira aussitôt." : "Le classement final s'affiche pour tous."}</p>`,
         "Valider", async () => {
-          try { await api("mf_results", { p_token: S.token, p_ids: [...S.mj] }); toast("Résultats enregistrés ✓"); S.raw = ""; await refresh(); }
+          try {
+            await api("mf_results", { p_token: S.token, p_ids: [...S.mj] }); toast("Résultats enregistrés ✓");
+            S.tab = round === 3 ? "classement" : "jouer"; S.filter = ""; S.raw = ""; await refresh(); scrollTo(0, 0);
+          }
           catch (e) { toast(e.message, true); }
         });
     }
@@ -542,15 +550,50 @@
       if (t - t0 < 5000) requestAnimationFrame(step); else ctx.clearRect(0, 0, cv.width, cv.height);
     })(t0);
   }
+  const MEDAL = { 1: "🥇", 2: "🥈", 3: "🥉" };
+  // podium : les 3 premiers rangs (ex æquo compris)
+  function podiumHTML(mode) {
+    const rows = scores(mode).filter((x) => x.rank <= 3);
+    return `<ol class="podium">${rows.map((x) => `<li class="${x.id === S.st.me ? "me" : ""}"><span class="md">${MEDAL[x.rank]}</span>
+      <b class="pp" data-pid="${esc(x.id)}"></b><span class="pts">${x.total} pts</span></li>`).join("")}</ol>`;
+  }
+  function fillNames(root) { root.querySelectorAll(".pp").forEach((b) => (b.textContent = pname(b.dataset.pid))); }
+
+  function finaleHTML() {
+    const w = byId[res().winner];
+    const mine = picksOf(S.st.me, 3), early = picksOf(S.st.me, 5);
+    const found = [mine && mine[0] === w.id ? "en direct" : "", early && early[0] === w.id ? "avant l'émission" : ""].filter(Boolean);
+    return `<div class="finale">
+      <div class="muted">Miss France 2027</div>
+      <div class="fw">${photo(w, "")}</div>
+      <h2 style="margin:8px 0 0">👑 ${esc(w.nom)}</h2><div class="muted">Miss ${esc(w.region)}</div>
+      ${found.length ? `<p class="yay">🎉 Tu l'avais trouvée ${found.join(" et ")} !</p>` : ""}
+      <div class="pods">
+        <div><h3>🎬 Classement en direct</h3>${podiumHTML("live")}</div>
+        <div><h3>🔮 Classement avant l'émission</h3>${podiumHTML("avant")}</div>
+      </div></div>`;
+  }
+
+  function showFinale() {
+    const m = $("#modal");
+    m.innerHTML = `<div class="sheet"><button class="x" id="m-x" aria-label="Fermer">✕</button><div class="body">${finaleHTML()}
+      <button class="btn full" id="f-board">Voir le classement complet</button></div></div>`;
+    fillNames(m);
+    m.hidden = false;
+    const close = () => (m.hidden = true);
+    $("#m-x").onclick = close;
+    m.onclick = (e) => { if (e.target === m) close(); };
+    $("#f-board").onclick = () => { S.tab = "classement"; close(); };
+    confetti();
+  }
+
   function maybeCelebrate() {
     const w = res().winner;
-    if (w == null) return;
-    const key = "mf_party_" + w + "_" + S.st.me;
+    if (w == null || phase() !== 7) return;
+    const key = "mf_finale_" + w + "_" + S.st.me;
     if (localStorage.getItem(key)) return;
     localStorage.setItem(key, "1");
-    const mine = picksOf(S.st.me, 3);
-    if (mine && mine[0] === w) { confetti(); toast("👑 Tu as trouvé la Miss France ! +10 pts"); }
-    else toast("👑 Miss France 2027 : Miss " + byId[w].region);
+    if (!document.body.classList.contains("tv")) showFinale(); else confetti();
   }
 
   // ---------- rendu général ----------
@@ -560,9 +603,10 @@
     if (o) {
       const done = submitted(S.st.me, o);
       if (o === 1) return `🎯 Avant l'émission : choisis ton <b>Top 15</b>, et si tu veux tes ⭐ 5 finalistes et ta 👑 Miss. ${done ? "✓ Enregistré, modifiable jusqu'à la fermeture." : ""}`;
-      return `🎯 Manche ${o}/3 ouverte : choisis ${o === 3 ? "ta <b>Miss France</b>" : "ton <b>" + ROUND_NAME[o] + "</b>"}${o > 1 ? " parmi les qualifiées" : ""}. ${done ? "✓ Prono enregistré, modifiable jusqu'à la fermeture." : ""}`;
+      const prev = ` <button class="lnk" data-goto="pronos">👀 Pronos de la manche ${o - 1}</button>`;
+      return `🎯 Manche ${o}/3 ouverte : choisis ${o === 3 ? "ta <b>Miss France</b>" : "ton <b>" + ROUND_NAME[o] + "</b>"}${o > 1 ? " parmi les qualifiées" : ""}. ${done ? "✓ Prono enregistré, modifiable jusqu'à la fermeture." : ""}${prev}`;
     }
-    return `🔒 Manche ${c}/3 fermée : en attente des résultats officiels.`;
+    return `🔒 Manche ${c}/3 fermée : en attente des résultats officiels. <button class="lnk" data-goto="pronos">👀 Voir qui a choisi quoi</button>`;
   }
 
   function render() {
@@ -577,6 +621,11 @@
     out.onclick = (e) => { e.preventDefault(); logout(); };
     $("#who").append(n, out);
     const bn = $("#banner"); bn.hidden = false; bn.innerHTML = bannerText();
+    if (phase() === 7) bn.innerHTML += ` <button class="lnk" data-goto="finale">🏆 Résultats</button>`;
+    bn.querySelectorAll("[data-goto]").forEach((x) => (x.onclick = () => {
+      if (x.dataset.goto === "finale") return showFinale();
+      S.tab = x.dataset.goto; S.filter = ""; render(); scrollTo(0, 0);
+    }));
     document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === S.tab));
     const focused = document.activeElement && document.activeElement.id === "search" ? document.activeElement.selectionStart : null;
     const y = scrollY;
