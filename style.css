@@ -169,3 +169,13 @@ body.tv h2 { font-size: 2.6vw; }
 }
 .toast.bad { background: var(--rouge); color: #300; }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 40; width: 100%; height: 100%; }
+
+/* étapes de la manche 1 et choix du classement */
+.steps { display: flex; gap: 6px; margin-top: 12px; }
+.steps button {
+  flex: 1; padding: 9px 6px; border-radius: 999px; border: 1px solid var(--nuit3); cursor: pointer;
+  background: var(--nuit2); color: var(--doux); font-size: .82rem;
+}
+.steps button.on { background: var(--or); color: #2a1f00; border-color: var(--or); font-weight: 700; }
+.miss .mark { position: absolute; top: 38px; right: 6px; font-size: 1.2rem; filter: drop-shadow(0 1px 2px #000); }
+.boards { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; }

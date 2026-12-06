@@ -49,10 +49,12 @@
   const res = () => S.st.results;
   const allowed = (round) => (round === 1 ? C.map((c) => c.id) : round === 2 ? res().top15 : res().top5);
 
-  function scores() {
+  // mode "live" : manches 1, 2, 3 ; mode "avant" : top 15 de la manche 1 + ⭐ (4) + 👑 (5)
+  function scores(mode = "live") {
     const r = res();
+    const [k2, k3] = mode === "avant" ? [4, 5] : [2, 3];
     const rows = players().map((p) => {
-      const p1 = picksOf(p.id, 1) || [], p2 = picksOf(p.id, 2) || [], p3 = picksOf(p.id, 3) || [];
+      const p1 = picksOf(p.id, 1) || [], p2 = picksOf(p.id, k2) || [], p3 = picksOf(p.id, k3) || [];
       const h1 = r.top15.length ? p1.filter((x) => r.top15.includes(x)).length : 0;
       const h2 = r.top5.length ? p2.filter((x) => r.top5.includes(x)).length : 0;
       const w = r.winner != null && p3[0] === r.winner;
@@ -87,22 +89,23 @@
     return "";
   }
 
-  function card(c, { selected, out, info = true }) {
+  function card(c, { selected, out, info = true, mark = "" }) {
     const tag = tagFor(c.id);
     return `<button class="miss${selected ? " sel" : ""}${out ? " out" : ""}" data-id="${c.id}">
       ${photo(c)}
+      ${mark ? `<span class="mark">${mark}</span>` : ""}
       ${info ? `<span class="info" data-info="${c.id}">i</span>` : ""}
       ${tag ? `<span class="tag">${esc(tag)}</span>` : ""}
       <div class="cap"><div class="reg">${esc(c.region)}</div><div class="nm">${esc(c.nom)}</div></div>
     </button>`;
   }
 
-  function gridHTML(selectedSet, allowedIds) {
+  function gridHTML(selectedSet, allowedIds, markOf = () => "") {
     const f = S.filter.trim().toLowerCase();
     let list = C.filter((c) => !f || (c.nom + " " + c.region + " " + c.ville).toLowerCase().includes(f));
     if (allowedIds) list = [...list.filter((c) => allowedIds.includes(c.id)), ...list.filter((c) => !allowedIds.includes(c.id))];
     return `<div class="toolbar"><input id="search" type="search" placeholder="Rechercher une miss ou une région" value="${esc(S.filter)}"></div>
-      <div class="grid">${list.map((c) => card(c, { selected: selectedSet.has(c.id), out: allowedIds && !allowedIds.includes(c.id) })).join("")}</div>`;
+      <div class="grid">${list.map((c) => card(c, { selected: selectedSet.has(c.id), out: allowedIds && !allowedIds.includes(c.id), mark: markOf(c.id) })).join("")}</div>`;
   }
 
   function showFiche(id, actionLabel, onAction) {
@@ -209,8 +212,59 @@
   }
 
   // ---------- onglet Jouer ----------
+  function renderRound1() {
+    if (S.draftRound !== 1 || !S.draft) {
+      S.draftRound = 1; S.step = 1;
+      S.draft = new Set(picksOf(S.st.me, 1) || []);
+      S.star = new Set(picksOf(S.st.me, 4) || []);
+      S.crown = (picksOf(S.st.me, 5) || [])[0] ?? null;
+    }
+    const step = S.step;
+    const markOf = (id) => (S.crown === id ? "👑" : S.star.has(id) ? "⭐" : "");
+    const sel = step === 1 ? S.draft : step === 2 ? S.star : new Set(S.crown != null ? [S.crown] : []);
+    const al = step === 1 ? null : step === 2 ? [...S.draft] : [...S.star];
+    const steps = [["1", "Mes 15"], ["2", "⭐ Mon top 5"], ["3", "👑 Ma Miss"]];
+    app.innerHTML = `<div class="steps">${steps.map(([n, t]) => `<button data-step="${n}" class="${+n === step ? "on" : ""}">${t}</button>`).join("")}</div>
+      <p class="muted" style="margin:8px 2px 0">${step === 1 ? "Choisis tes 15 demi-finalistes. C'est aussi ton Top 15 pour le classement en direct."
+        : step === 2 ? "Facultatif, pour le classement « Avant l'émission » : marque 5 de tes 15 comme finalistes."
+        : "Facultatif : parmi tes 5, ta Miss France d'avant l'émission."}</p>` + gridHTML(sel, al, markOf);
+    const m15 = picksOf(S.st.me, 1), m5 = picksOf(S.st.me, 4) || [], mW = (picksOf(S.st.me, 5) || [])[0] ?? null;
+    const same = m15 && m15.length === S.draft.size && m15.every((x) => S.draft.has(x))
+      && m5.length === S.star.size && m5.every((x) => S.star.has(x)) && mW === S.crown;
+    const valid = S.draft.size === 15 && (S.star.size === 0 || S.star.size === 5) && (S.crown == null || S.star.size === 5);
+    const b = bar(`<span class="count">${S.draft.size}/15 · ⭐ ${S.star.size}/5 · 👑 ${S.crown != null ? 1 : 0}/1</span>
+      <span class="muted">${same ? "✓ Enregistré" : S.star.size && S.star.size < 5 ? "⭐ 5 ou aucune" : m15 ? "Modifié" : ""}</span>
+      <button class="btn" id="b-go" ${valid && !same ? "" : "disabled"}>Valider</button>`);
+    $("#b-go", b).onclick = async () => {
+      try {
+        await api("mf_submit", { p_token: S.token, p_round: 1, p_ids: [...S.draft] });
+        await api("mf_submit_early", { p_token: S.token, p_top5: [...S.star], p_winner: S.crown });
+        toast("Prono enregistré ✓"); S.raw = ""; refresh();
+      } catch (e) { toast(e.message, true); }
+    };
+    app.querySelectorAll(".steps button").forEach((x) => (x.onclick = () => { S.step = +x.dataset.step; renderJouer(); scrollTo(0, 0); }));
+    wireGrid((id) => {
+      if (step === 1) {
+        if (S.draft.has(id)) { S.draft.delete(id); S.star.delete(id); if (S.crown === id) S.crown = null; }
+        else if (S.draft.size >= 15) return toast("Déjà 15 choisies : retire-en une d'abord.", true);
+        else S.draft.add(id);
+        if (S.draft.size === 15 && S.star.size === 0) toast("Top 15 complet ! Passe à ⭐ si tu veux faire ton prono d'avant-émission.");
+      } else if (step === 2) {
+        if (!S.draft.has(id)) return showFiche(id);
+        if (S.star.has(id)) { S.star.delete(id); if (S.crown === id) S.crown = null; }
+        else if (S.star.size >= 5) return toast("Déjà 5 ⭐ : retire-en une d'abord.", true);
+        else S.star.add(id);
+      } else {
+        if (!S.star.has(id)) return showFiche(id);
+        S.crown = S.crown === id ? null : id;
+      }
+      renderJouer();
+    });
+  }
+
   function renderJouer() {
     const r = openRound();
+    if (r === 1) return renderRound1();
     if (r) {
       if (S.draftRound !== r || !S.draft) {
         S.draftRound = r;
@@ -241,7 +295,8 @@
       for (const rr of [1, 2, 3]) (picksOf(S.st.me, rr) || []).forEach((x) => shown.add(x));
       const last = closedRound() || 3;
       const mine = new Set(picksOf(S.st.me, last) || []);
-      app.innerHTML = gridHTML(mine.size ? mine : shown, null);
+      const st5 = picksOf(S.st.me, 4) || [], stW = (picksOf(S.st.me, 5) || [])[0];
+      app.innerHTML = gridHTML(mine.size ? mine : shown, null, (id) => (id === stW ? "👑" : st5.includes(id) ? "⭐" : ""));
       wireGrid((id) => showFiche(id));
     }
   }
@@ -261,17 +316,27 @@
   // ---------- onglet Classement ----------
   function renderClassement() {
     bar(null);
-    const rows = scores(), r = res(), o = openRound();
-    app.innerHTML = `<h2>Classement</h2>
-      <ol class="board">${rows.map((x) => `<li class="${x.id === S.st.me ? "me" : ""}">
+    const r = res(), o = openRound(), tv = document.body.classList.contains("tv");
+    const boardHTML = (mode) => {
+      const rows = scores(mode);
+      return { rows, html: `<ol class="board" data-mode="${mode}">${rows.map((x) => `<li class="${x.id === S.st.me ? "me" : ""}">
         <span class="rk">${x.rank}</span>
-        <span><b></b>${o ? (submitted(x.id, o) ? ' <span class="muted">✓ a joué</span>' : ' <span class="muted">⏳</span>') : ""}
+        <span><b></b>${mode === "live" && o ? (submitted(x.id, o) ? ' <span class="muted">✓ a joué</span>' : ' <span class="muted">⏳</span>') : ""}
+          ${mode === "avant" && !submitted(x.id, 4) ? ' <span class="muted">(pas de ⭐)</span>' : ""}
           <div class="det">Top 15 : ${r.top15.length ? x.h1 + "/15" : "–"} · Top 5 : ${r.top5.length ? x.h2 + "/5" : "–"} · Miss : ${r.winner != null ? (x.w ? "✓" : "✗") : "–"}</div></span>
-        <span class="pts">${x.total} pt${x.total > 1 ? "s" : ""}</span></li>`).join("")}</ol>
-      <p class="muted">Barème : 1 pt par demi-finaliste, 3 pts par finaliste, 10 pts pour la Miss France. Égalité départagée par la gagnante, puis le top 5.</p>
+        <span class="pts">${x.total} pt${x.total > 1 ? "s" : ""}</span></li>`).join("")}</ol>` };
+    };
+    const modes = tv ? ["live", "avant"] : [S.board || "live"];
+    const title = { live: "🎬 En direct", avant: "🔮 Avant l'émission" };
+    const boards = modes.map((m) => ({ m, ...boardHTML(m) }));
+    app.innerHTML = (tv ? "" : `<div class="steps"><button data-board="live" class="${modes[0] === "live" ? "on" : ""}">${title.live}</button>
+        <button data-board="avant" class="${modes[0] === "avant" ? "on" : ""}">${title.avant}</button></div>`)
+      + `<div class="${tv ? "boards" : ""}">${boards.map((x) => `<div>${tv ? `<h2>${title[x.m]}</h2>` : ""}${x.html}</div>`).join("")}</div>
+      <p class="muted">${modes[0] === "avant" && !tv ? "Avant l'émission : ton Top 15, tes ⭐ et ta 👑 choisis avant la fermeture de la manche 1. " : ""}Barème : 1 pt par demi-finaliste, 3 pts par finaliste, 10 pts pour la Miss France. Égalité départagée par la gagnante, puis le top 5.</p>
       <button class="btn ghost" id="tv">📺 Mode télé</button>`;
     // prénoms insérés en texte brut
-    app.querySelectorAll(".board li b").forEach((b, i) => (b.textContent = rows[i].prenom));
+    boards.forEach((x) => app.querySelectorAll(`.board[data-mode="${x.m}"] li b`).forEach((b, i) => (b.textContent = x.rows[i].prenom)));
+    app.querySelectorAll("[data-board]").forEach((x) => (x.onclick = () => { S.board = x.dataset.board; renderClassement(); }));
     $("#tv").onclick = () => {
       document.body.classList.add("tv");
       if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
@@ -304,6 +369,16 @@
         html += `<div class="card"><b class="pn" data-pid="${esc(p.id)}"></b>
           ${ids ? `<div class="mini">${ids.map((id) => `<span class="chip ${ref.length ? (ref.includes(id) ? "ok" : "ko") : ""}">${esc(byId[id].region)}</span>`).join("")}</div>`
                 : `<div class="muted">Pas de prono</div>`}</div>`;
+      }
+    }
+    if (phase() >= 2) {
+      html += `<h2>🔮 Avant l'émission</h2>`;
+      for (const p of players()) {
+        const s5 = picksOf(p.id, 4), w = (picksOf(p.id, 5) || [])[0];
+        const cls = (id, ref) => (ref.length ? (ref.includes(id) ? "ok" : "ko") : "");
+        html += `<div class="card"><b class="pn" data-pid="${esc(p.id)}"></b>
+          ${s5 ? `<div class="mini">${s5.map((id) => `<span class="chip ${cls(id, r.top5)}">${id === w ? "👑" : "⭐"} ${esc(byId[id].region)}</span>`).join("")}</div>`
+               : `<div class="muted">Pas de prono d'avant-émission</div>`}</div>`;
       }
     }
     if (!html) html = `<p class="muted">Rien à voir pour l'instant.</p>`;
@@ -484,6 +559,7 @@
     if (phase() === 7) return `👑 Miss France 2027 : <b>${esc(byId[r.winner].nom)}</b>, Miss ${esc(byId[r.winner].region)}`;
     if (o) {
       const done = submitted(S.st.me, o);
+      if (o === 1) return `🎯 Avant l'émission : choisis ton <b>Top 15</b>, et si tu veux tes ⭐ 5 finalistes et ta 👑 Miss. ${done ? "✓ Enregistré, modifiable jusqu'à la fermeture." : ""}`;
       return `🎯 Manche ${o}/3 ouverte : choisis ${o === 3 ? "ta <b>Miss France</b>" : "ton <b>" + ROUND_NAME[o] + "</b>"}${o > 1 ? " parmi les qualifiées" : ""}. ${done ? "✓ Prono enregistré, modifiable jusqu'à la fermeture." : ""}`;
     }
     return `🔒 Manche ${c}/3 fermée : en attente des résultats officiels.`;
