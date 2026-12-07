@@ -3,20 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1230">
+  <meta name="theme-color" content="#07070c">
   <title>Pronos Miss France 2027</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
-  <link rel="stylesheet" href="style.css?v=202612062303">
-  <script>
-    // aperçu d'un thème : ?theme=gala | magazine | paillettes
-    (function () {
-      var t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("mf_theme");
-      if (!t || !/^[a-z]+$/.test(t)) return;
-      localStorage.setItem("mf_theme", t);
-      if (t === "base") return localStorage.removeItem("mf_theme");
-      document.write('<link rel="stylesheet" href="themes/' + t + '.css">');
-    })();
-  </script>
+  <link rel="stylesheet" href="style.css?v=202612070623">
+  <link rel="stylesheet" href="themes/gala.css?v=202612070623">
 </head>
 <body>
   <header class="top">
@@ -41,8 +32,8 @@
   <div id="toast" class="toast" hidden></div>
   <canvas id="confetti" class="confetti"></canvas>
 
-  <script src="config.js?v=202612062303"></script>
-  <script src="data.js?v=202612062303"></script>
-  <script src="app.js?v=202612062303"></script>
+  <script src="config.js?v=202612070623"></script>
+  <script src="data.js?v=202612070623"></script>
+  <script src="app.js?v=202612070623"></script>
 </body>
 </html>

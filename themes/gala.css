@@ -142,3 +142,9 @@ h2 { font-size: 1.5rem; } h3 { font-style: italic; }
 .tabs button span { letter-spacing: .12em; text-transform: uppercase; font-size: .58rem; }
 .bar { background: rgba(10,9,15,.97); border-top: 1px solid rgba(201,164,92,.5); }
 .sheet { border-radius: 2px; border-color: rgba(201,164,92,.5); }
+.sheet .x { background: rgba(7,7,12,.85); border-color: rgba(201,164,92,.7); }
+.finale .fw img, .finale .fw .fallback { border-radius: 2px; border: 1px solid var(--or); box-shadow: 0 0 0 4px #07070c, 0 0 0 5px rgba(201,164,92,.5), 0 20px 50px -15px rgba(201,164,92,.45); }
+.finale .yay { color: var(--or2); font-family: "Playfair Display", serif; font-style: italic; font-weight: 500; }
+.toast { border-radius: 2px; background: linear-gradient(180deg,#f0dca5,#c9a45c); color: #1a1307; }
+.chip { border-radius: 2px; } .chip.ok { background: rgba(201,164,92,.22); color: var(--or2); }
+.modal { background: rgba(0,0,0,.8); }
