@@ -7,7 +7,7 @@
 web
 
 ## Users
-Lionel et ses invités, une soirée entre amis devant l'élection de Miss France 2027 (samedi 12 décembre 2026, TF1, en direct du Futuroscope). Chaque joueur fait ses pronostics sur son propre téléphone, dans un salon, en regardant l'émission. Le maître du jeu (Lionel par défaut, rôle transférable) ferme les manches et saisit les résultats à la main pendant le direct.
+Lionel et une quinzaine d'invités, une soirée entre amis devant l'élection de Miss France 2027 (samedi 12 décembre 2026, TF1, en direct du Futuroscope). Chaque joueur fait ses pronostics sur son propre téléphone, dans un salon, en regardant l'émission. Le maître du jeu (Lionel par défaut, rôle transférable) ferme les manches et saisit les résultats à la main pendant le direct.
 
 ## Product Purpose
 Faire des pronostics sur les 31 candidates et suivre un classement en direct pendant l'émission, avec une visualisation rapide de chaque Miss (photo, région, âge, métier, taille). Réussite : tout le monde joue sans explication, le maître du jeu suit le rythme du direct, et le classement anime la soirée jusqu'au couronnement.
@@ -29,10 +29,10 @@ Un jeu privé pour une seule soirée, calé sur le déroulé réel de l'émissio
 - Une seule partie, protégée par un code de partie à 4 chiffres ; joueur = prénom + code perso (reconnexion sur un autre téléphone).
 - Résultats saisis à la main : aucune source automatique fiable.
 - Fichiers versionnés `?v=` contre le cache.
-- Durée de vie : une soirée ; le projet Supabase est supprimé ensuite.
+- Durée de vie : une soirée ; le projet Supabase est supprimé ensuite. Réutilisation pour Miss France 2028 non décidée.
 
 ## Brand Commitments
-- Langue : français, tutoiement.
+- Langue : français, tutoiement, ton complice entre amis (confirmé).
 - Nom affiché : « Pronos Miss France 2027 ».
 - Repères emoji déjà utilisés comme signalétique : 👑 couronne, ⭐ Top 5 d'avance, 🎯 Jouer, 🏆 Classement, 👀 Pronos, 🎬 Maître du jeu.
 
@@ -49,4 +49,4 @@ Un jeu privé pour une seule soirée, calé sur le déroulé réel de l'émissio
 5. Les candidates sont présentées avec respect, à partir de faits publics uniquement.
 
 ## Accessibility & Inclusion
-À confirmer : besoins particuliers des invités (lecture à distance sur la télé, téléphones anciens, grands textes).
+Aucun besoin particulier signalé. Le mode télé doit rester lisible de loin, et une quinzaine de joueurs doit tenir dans le classement.
