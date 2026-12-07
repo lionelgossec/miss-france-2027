@@ -231,15 +231,25 @@
     const m15 = picksOf(S.st.me, 1), m5 = picksOf(S.st.me, 4) || [], mW = (picksOf(S.st.me, 5) || [])[0] ?? null;
     const same = m15 && m15.length === S.draft.size && m15.every((x) => S.draft.has(x))
       && m5.length === S.star.size && m5.every((x) => S.star.has(x)) && mW === S.crown;
-    const valid = S.draft.size === 15 && (S.star.size === 0 || S.star.size === 5) && (S.crown == null || S.star.size === 5);
+    const earlyOk = (S.star.size === 0 || S.star.size === 5) && (S.crown == null || S.star.size === 5);
+    // bouton : valide l'étape en cours puis passe à la suivante
+    const next = step === 1 ? 2 : step === 2 && S.star.size === 5 ? 3 : null;
+    const ready = step === 1 ? S.draft.size === 15 : step === 2 ? S.star.size === 0 || S.star.size === 5 : true;
+    const label = next === 2 ? "Valider → ⭐" : next === 3 ? "Valider → 👑" : "Valider";
     const b = bar(`<span class="count">${S.draft.size}/15 · ⭐ ${S.star.size}/5 · 👑 ${S.crown != null ? 1 : 0}/1</span>
       <span class="muted">${same ? "✓ Enregistré" : S.star.size && S.star.size < 5 ? "⭐ 5 ou aucune" : m15 ? "Modifié" : ""}</span>
-      <button class="btn" id="b-go" ${valid && !same ? "" : "disabled"}>Valider</button>`);
+      <button class="btn" id="b-go" ${ready && S.draft.size === 15 && (!same || next) ? "" : "disabled"}>${label}</button>`);
     $("#b-go", b).onclick = async () => {
       try {
-        await api("mf_submit", { p_token: S.token, p_round: 1, p_ids: [...S.draft] });
-        await api("mf_submit_early", { p_token: S.token, p_top5: [...S.star], p_winner: S.crown });
-        toast("Prono enregistré ✓"); S.raw = ""; refresh();
+        if (!same) {
+          await api("mf_submit", { p_token: S.token, p_round: 1, p_ids: [...S.draft] });
+          if (earlyOk) await api("mf_submit_early", { p_token: S.token, p_top5: [...S.star], p_winner: S.crown });
+        }
+        if (next) {
+          S.step = next; S.filter = "";
+          toast(next === 2 ? "Top 15 enregistré ✓ Choisis maintenant tes ⭐ 5 finalistes (facultatif)" : "Top 5 enregistré ✓ Et ta 👑 Miss France ?");
+        } else toast("Prono enregistré ✓");
+        S.raw = ""; await refresh(); renderJouer(); scrollTo(0, 0);
       } catch (e) { toast(e.message, true); }
     };
     app.querySelectorAll(".steps button").forEach((x) => (x.onclick = () => { S.step = +x.dataset.step; renderJouer(); scrollTo(0, 0); }));
@@ -248,7 +258,6 @@
         if (S.draft.has(id)) { S.draft.delete(id); S.star.delete(id); if (S.crown === id) S.crown = null; }
         else if (S.draft.size >= 15) return toast("Déjà 15 choisies : retire-en une d'abord.", true);
         else S.draft.add(id);
-        if (S.draft.size === 15 && S.star.size === 0) toast("Top 15 complet ! Passe à ⭐ si tu veux faire ton prono d'avant-émission.");
       } else if (step === 2) {
         if (!S.draft.has(id)) return showFiche(id);
         if (S.star.has(id)) { S.star.delete(id); if (S.crown === id) S.crown = null; }
