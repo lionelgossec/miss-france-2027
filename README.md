@@ -29,10 +29,6 @@ Le dossier contient :
 2. L'onglet 🎬 **Maître du jeu** affiche le lien et un QR code à montrer aux invités.
 3. Partie test dans la semaine, puis **Remettre à zéro** dans le même onglet (coche « Effacer aussi les joueurs » pour repartir de zéro). Change aussi le code de partie si tu veux.
 
-## Mise à jour du 7 décembre (2 min)
-
-Dans Supabase, **SQL Editor → New query**, colle le contenu de `migration-correction-resultats.sql` puis **Run**. Elle permet au maître du jeu de corriger un Top 15 ou un Top 5 déjà validé (onglet 🎬 → « Une erreur de saisie ? »).
-
 ## Le soir du 12 décembre
 
 - **Avant l'émission** : tout le monde valide son Top 15.
@@ -45,3 +41,7 @@ Dans Supabase, **SQL Editor → New query**, colle le contenu de `migration-corr
 ## Après la soirée
 
 Supabase gratuit limite à 2 projets actifs : tu peux mettre en pause ou supprimer `miss-france-2027` (Project Settings → General) pour libérer la place.
+
+## Mise à jour du 7 décembre (2 min)
+
+Dans Supabase, **SQL Editor → New query**, colle le contenu de `migration-correction-resultats.sql` puis **Run**. Elle permet au maître du jeu de corriger un Top 15 ou un Top 5 déjà validé (onglet 🎬 → « Une erreur de saisie ? »).
