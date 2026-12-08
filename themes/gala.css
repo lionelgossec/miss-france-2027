@@ -111,40 +111,51 @@
   src: url(fonts/48d1e9cdfb.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-:root { --nuit:#07070c; --nuit2:#111019; --nuit3:#23202c; --or:#c9a45c; --or2:#ecd9a6; --texte:#f4efe6; --doux:#9c95a8; --r:4px; }
+
+:root { --nuit:#07070c; --nuit2:#111019; --nuit3:#23202c; --or:#c9a45c; --or2:#ecd9a6; --texte:#f4efe6; --doux:#a49db0; --rouge:#d9776f; --r:4px; }
 body { font-family: "Jost", system-ui, sans-serif; font-weight: 300; letter-spacing: .01em;
   background: radial-gradient(900px 500px at 50% -120px, #2a2233 0%, #07070c 65%) fixed, #07070c; }
-h2, h3, .brand, .finale h2 { font-family: "Playfair Display", serif; font-weight: 500; letter-spacing: .01em; }
+h1, h2, h3, .brand, .finale h2 { font-family: "Playfair Display", serif; font-weight: 500; letter-spacing: .01em; }
 h2 { font-size: 1.5rem; } h3 { font-style: italic; }
-.top { background: rgba(7,7,12,.9); border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, var(--or), transparent) 1; }
+.top { background: rgba(7,7,12,.94); border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, var(--or), transparent) 1; }
 .brand { font-size: 1.15rem; } .brand .crown { display:none; }
-.brand b { background: linear-gradient(180deg,#f6e7b8,#b8893c); -webkit-background-clip:text; color:transparent; font-style: italic; }
-.banner { border-radius: 0; background: transparent; border: 0; border-top: 1px solid rgba(201,164,92,.35); border-bottom: 1px solid rgba(201,164,92,.35); text-align: center; font-size: .9rem; }
-.card { border-radius: 2px; border-color: rgba(201,164,92,.18); background: linear-gradient(180deg,#14121c,#0d0c13); }
+.brand b { color: var(--or2); font-style: italic; font-weight: 500; }
+.banner { border-radius: 0; background: transparent; border: 0; border-top: 1px solid rgba(201,164,92,.35); border-bottom: 1px solid rgba(201,164,92,.35); font-size: .86rem; }
+.card, .pcard { border-radius: 2px; border-color: rgba(201,164,92,.18); background: linear-gradient(180deg,#14121c,#0d0c13); }
+.intro { border-color: rgba(201,164,92,.5); }
 .btn { border-radius: 2px; text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; font-weight: 500;
   background: linear-gradient(180deg,#f0dca5,#c9a45c 55%,#a7803b); color:#1a1307; }
 .btn.ghost { background: transparent; color: var(--or2); border: 1px solid rgba(201,164,92,.6); }
+.btn.danger { background: transparent; color: #f0a8a0; border: 1px solid var(--rouge); }
 .grid { gap: 14px; }
 .miss { border-radius: 2px; background: #0d0c13; border: 1px solid rgba(201,164,92,.15); }
-.miss .ph { filter: saturate(.92) contrast(1.03); }
+.miss .ph img { filter: saturate(.92) contrast(1.03); }
+.phw .ini { font-family: "Playfair Display", serif; font-style: italic; font-weight: 500; }
 .miss .cap { text-align: center; padding: 8px 6px 10px; }
-.miss .reg { font-family: "Jost"; font-size: .62rem; letter-spacing: .22em; color: var(--or); }
+.miss .reg { font-family: "Jost"; font-size: .7rem; letter-spacing: .16em; color: var(--or); }
 .miss .nm { font-family: "Playfair Display", serif; font-size: .92rem; }
-.miss.sel { border: 1px solid var(--or); box-shadow: 0 0 0 1px var(--or), 0 10px 30px -10px rgba(201,164,92,.6); }
+.miss .tag { border-radius: 0; background: transparent; color: var(--or2); border: 1px solid rgba(201,164,92,.6); letter-spacing:.12em; text-transform: uppercase; font-size:.68rem; font-weight: 500; }
+.miss.sel { border: 1px solid var(--or); box-shadow: 0 0 0 1px var(--or), 0 8px 18px -10px rgba(0,0,0,.9); }
 .miss.sel::after { border-radius: 50%; background: linear-gradient(180deg,#f0dca5,#a7803b); color:#1a1307; }
-.miss .info { border-radius: 0; }
-.miss .tag { border-radius: 0; background: var(--or); color:#1a1307; letter-spacing:.08em; text-transform: uppercase; font-size:.6rem; }
-.steps button, .toolbar input, .form input, select { border-radius: 2px; background: #0d0c13; border-color: rgba(201,164,92,.25); }
+.info span { border-radius: 0; background: rgba(7,7,12,.8); font-family: "Playfair Display", serif; }
+.steps button, input:not([type=checkbox]), select, .linkbox { border-radius: 2px; background: #0d0c13; border-color: rgba(201,164,92,.25); }
 .steps button.on { background: transparent; color: var(--or2); border-color: var(--or); box-shadow: inset 0 -2px 0 var(--or); }
 .board li, .podium li { border-radius: 2px; background: linear-gradient(90deg,#16131f,#0e0d14); }
 .board .rk, .podium .md { font-family: "Playfair Display", serif; font-style: italic; font-size: 1.4rem; }
-.tabs { background: rgba(7,7,12,.96); border-top: 1px solid rgba(201,164,92,.25); }
-.tabs button span { letter-spacing: .12em; text-transform: uppercase; font-size: .58rem; }
+body.tv .board .rk { font-size: 3.4vh; }
+.board .pts { font-family: "Playfair Display", serif; font-weight: 500; }
+.tabs { background: rgba(7,7,12,.97); border-top: 1px solid rgba(201,164,92,.25); }
+.tabs button span { letter-spacing: .1em; text-transform: uppercase; font-size: .7rem; }
 .bar { background: rgba(10,9,15,.97); border-top: 1px solid rgba(201,164,92,.5); }
 .sheet { border-radius: 2px; border-color: rgba(201,164,92,.5); }
-.sheet .x { background: rgba(7,7,12,.85); border-color: rgba(201,164,92,.7); }
-.finale .fw img, .finale .fw .fallback { border-radius: 2px; border: 1px solid var(--or); box-shadow: 0 0 0 4px #07070c, 0 0 0 5px rgba(201,164,92,.5), 0 20px 50px -15px rgba(201,164,92,.45); }
+.sheet .x, .tvexit { background: rgba(7,7,12,.85); border-color: rgba(201,164,92,.7); }
+.finale .fw .phw { border-radius: 2px; border: 1px solid var(--or); box-shadow: 0 0 0 4px #07070c, 0 0 0 5px rgba(201,164,92,.5), 0 18px 40px -18px rgba(0,0,0,.9); }
 .finale .yay { color: var(--or2); font-family: "Playfair Display", serif; font-style: italic; font-weight: 500; }
+.finale .yay.soft { color: var(--doux); }
+.kick { letter-spacing: .18em; text-transform: uppercase; font-size: .72rem; color: var(--or); }
+body.tv .finale .kick { font-size: 2vh; }
 .toast { border-radius: 2px; background: linear-gradient(180deg,#f0dca5,#c9a45c); color: #1a1307; }
+.toast.bad { background: #1a0d10; color: #f3d2cd; border: 1px solid var(--rouge); }
 .chip { border-radius: 2px; } .chip.ok { background: rgba(201,164,92,.22); color: var(--or2); }
+.chip.pick { border-color: rgba(201,164,92,.6); background: #0d0c13; }
 .modal { background: rgba(0,0,0,.8); }

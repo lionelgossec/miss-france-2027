@@ -34,10 +34,14 @@ Le dossier contient :
 - **Avant l'émission** : tout le monde valide son Top 15.
 - **Quand l'annonce du Top 15 commence** : 🎬 → **Fermer les pronos**. Coche les 15 qualifiées annoncées → **Valider les résultats**. La manche Top 5 s'ouvre toute seule, chacun choisit parmi les 15.
 - Même chose pour le Top 5, puis pour la Miss France.
-- Une erreur dans la saisie de la gagnante peut être corrigée après coup dans l'onglet 🎬. Avant de valider le Top 15 ou le Top 5, une fenêtre de confirmation récapitule ta sélection.
+- Une erreur de saisie (Top 15, Top 5 ou gagnante) se corrige après coup dans l'onglet 🎬. Avant de valider le Top 15 ou le Top 5, une fenêtre de confirmation récapitule ta sélection.
 - 🏆 **Classement → Mode télé** pour l'afficher en grand sur un ordinateur branché à la télé.
 - Si tu dois t'absenter : 🎬 → **Passer la main** à un autre joueur.
 
 ## Après la soirée
 
 Supabase gratuit limite à 2 projets actifs : tu peux mettre en pause ou supprimer `miss-france-2027` (Project Settings → General) pour libérer la place.
+
+## Mise à jour du 7 décembre (2 min)
+
+Dans Supabase, **SQL Editor → New query**, colle le contenu de `migration-correction-resultats.sql` puis **Run**. Elle permet au maître du jeu de corriger un Top 15 ou un Top 5 déjà validé (onglet 🎬 → « Une erreur de saisie ? »).
